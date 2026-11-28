@@ -11,7 +11,9 @@
  * The clock of the lvgl_clock sample, as a shell command that takes over
  * the LCD like "beacon" does: "clock" shows it, "clock 13:45" sets it to
  * 13:45:00 first (24-hour, H:MM or HH:MM), and q (or Cancel) goes back to
- * the shell screen as it was. The clock keeps running meanwhile, so
+ * the shell screen as it was, as does the screen key (apps/cycle), which
+ * also brings the clock up from the beacon view. The clock keeps running
+ * meanwhile, so
  * "clock" alone shows the time it got to; it starts at AM 9:00 at boot, as
  * there is no clock that keeps the time across power off yet.
  *
@@ -33,7 +35,7 @@
  * off the LCD while the clock is up. The keys reach LVGL from an input
  * callback of this file, not from a zephyr,lvgl-keypad-input node, so that
  * those typed at the shell do not pile up for LVGL and press the buttons
- * when the clock comes up.
+ * when the clock comes up, and so that the screen key's are left out.
  */
 
 #include <ctype.h>
@@ -56,6 +58,8 @@
 #include <zephyr/sys/util.h>
 #include <zephyr/version.h>
 
+#include <zaurus/apps/clock/app_clock_view.h>
+#include <zaurus/apps/cycle/app_cycle.h>
 #include <zaurus/drivers/term/drv_term_common.h>
 
 /* Time of day at boot, in seconds after midnight: AM 9:00 */
@@ -255,6 +259,12 @@ static void app_clock_keyevent(struct input_event *evt, void *user_data)
     if (evt->type != INPUT_EV_KEY) {
         return;
     }
+
+#if DT_HAS_CHOSEN(zaurus_screen_key)
+    if (evt->dev == DEVICE_DT_GET(DT_CHOSEN(zaurus_screen_key))) {
+        return;
+    }
+#endif
 
     for (i = 0; i < ARRAY_SIZE(app_clock_keymap); i++) {
         if (evt->code == app_clock_keymap[i].code) {
@@ -565,8 +575,9 @@ static int app_clock_setup(void)
 }
 
 /*
- * Look for q or Cancel. The shell thread runs this command, so nothing else
- * reads the shell's input meanwhile; the other keys are dropped.
+ * Look for q, Cancel or the screen key. The shell thread runs this command,
+ * so nothing else reads the shell's input meanwhile; the other keys are
+ * dropped.
  */
 static bool app_clock_quit(const struct shell *sh)
 {
@@ -579,7 +590,7 @@ static bool app_clock_quit(const struct shell *sh)
         }
     }
 
-    return false;
+    return app_cycle_pressed();
 }
 
 /* Start LVGL the first time; 0 once it runs */
@@ -593,7 +604,7 @@ static int app_clock_start(void)
     return app_clock_state;
 }
 
-static int app_clock_show(const struct shell *sh)
+int app_clock_show(const struct shell *sh)
 {
     int ret = app_clock_start();
 
@@ -601,7 +612,9 @@ static int app_clock_show(const struct shell *sh)
         return ret;
     }
 
+    /* Already on the alternate screen when coming from the beacon view */
     drv_term_write(APP_CLOCK_ENTER, strlen(APP_CLOCK_ENTER));
+    app_cycle_show(APP_CYCLE_CLOCK);
     atomic_set(&app_clock_active, 1);
 
     /* The terminal drew over the clock: all of it again */
@@ -617,6 +630,7 @@ static int app_clock_show(const struct shell *sh)
 
     atomic_set(&app_clock_active, 0);
     drv_term_write(APP_CLOCK_LEAVE, strlen(APP_CLOCK_LEAVE));
+    app_cycle_show(APP_CYCLE_TERMINAL);
 
     return 0;
 }
@@ -628,12 +642,14 @@ static int app_clock_shellcmd(const struct shell *sh, size_t argc, char **argv)
 
     if (argc > 1 && app_clock_parsetime(argv[1], &start) != 0) {
         shell_error(sh, "Give the time as HH:MM, 24-hour: clock 13:45");
+        app_cycle_show(APP_CYCLE_TERMINAL);
         return -EINVAL;
     }
 
     ret = app_clock_start();
     if (ret != 0) {
         shell_error(sh, "LVGL failed to start (%d)", ret);
+        app_cycle_show(APP_CYCLE_TERMINAL);
         return -ENOEXEC;
     }
 

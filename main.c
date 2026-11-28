@@ -21,6 +21,10 @@
  * "clock 13:45" sets the clock to 13:45 first; q goes back to the shell
  * (apps/clock).
  *
+ * At the booth, a big USB Enter key behind the same hub as the dongle
+ * goes through the screens, one press each: terminal, beacon, clock and
+ * the terminal again (apps/cycle, zaurus,screen-key in app.overlay).
+ *
  * Holding the power key for a second, or the poweroff command, powers the
  * machine off (services/power); the power key starts it again.
  */

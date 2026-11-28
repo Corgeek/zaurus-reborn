@@ -11,8 +11,12 @@
  * Shell output is written to the terminal; with the UART
  * console enabled it is copied to the UART as well. Input comes from
  * INPUT_EV_KEY events of any input device, turned into text by
- * drv_kbd_feedtext().
+ * drv_kbd_feedtext(), except the zaurus,screen-key chosen one: that key
+ * switches screens (apps/cycle) and types nothing. drv_shell_type() types
+ * text as if it came from the keyboard.
  */
+
+#include <string.h>
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/uart.h>
@@ -23,8 +27,9 @@
 #include <zephyr/spinlock.h>
 #include <zephyr/sys/ring_buffer.h>
 
-#include <zaurus/drivers/term/drv_term_common.h>
 #include <zaurus/drivers/kbd/drv_kbd_common.h>
+#include <zaurus/drivers/shell/drv_shell_common.h>
+#include <zaurus/drivers/term/drv_term_common.h>
 
 struct drv_shell_state {
     shell_transport_handler_t handler;
@@ -55,6 +60,12 @@ static void drv_shell_keyevent(struct input_event *evt, void *user_data)
 
     ARG_UNUSED(user_data);
 
+#if DT_HAS_CHOSEN(zaurus_screen_key)
+    if (evt->dev == DEVICE_DT_GET(DT_CHOSEN(zaurus_screen_key))) {
+        return;
+    }
+#endif
+
     len = drv_kbd_feedtext(&state.text, evt, buf);
     if (len != 0U) {
         drv_shell_push(buf, len);
@@ -62,6 +73,11 @@ static void drv_shell_keyevent(struct input_event *evt, void *user_data)
 }
 
 INPUT_CALLBACK_DEFINE(NULL, drv_shell_keyevent, NULL);
+
+void drv_shell_type(const char *text)
+{
+    drv_shell_push(text, strlen(text));
+}
 
 static int drv_shell_init(const struct shell_transport *transport, const void *config,
                           shell_transport_handler_t evt_handler, void *context)

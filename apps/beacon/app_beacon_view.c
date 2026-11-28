@@ -18,8 +18,9 @@
  * first, once a second, each with a bar as long as its estimated distance
  * on a logarithmic axis from 10 cm to 100 m, the smoothed RSSI, the name,
  * the range class (immediate, near, far) and the expected RSSI at 1 m.
- * q (or Cancel) goes back to the shell screen as it was. Log output stays
- * off the LCD meanwhile, so that it does not scroll the list away.
+ * q (or Cancel) goes back to the shell screen as it was, the screen key
+ * moves on to the clock (apps/cycle). Log output stays off the LCD
+ * meanwhile, so that it does not scroll the list away.
  */
 
 #include <errno.h>
@@ -35,6 +36,7 @@
 #include <zephyr/sys/util.h>
 
 #include <zaurus/apps/beacon/app_beacon_view.h>
+#include <zaurus/apps/cycle/app_cycle.h>
 #include <zaurus/drivers/term/drv_term_common.h>
 #include <zaurus/services/beacon/svc_beacon_common.h>
 
@@ -214,11 +216,20 @@ static void app_beacon_draw(uint16_t cols, uint16_t rows)
     app_beacon_putline(row, cols, "Distance = 1m * 10^((1m - RSSI) / 10n).  q: back to the shell");
 }
 
+enum app_beacon_wait {
+    APP_BEACON_STAY,
+    /* q or Cancel */
+    APP_BEACON_QUIT,
+    /* The screen key */
+    APP_BEACON_ONWARD,
+};
+
 /*
- * Wait up to the refresh period for q or Cancel. The shell thread runs this
- * command, so nothing else reads the shell's input meanwhile.
+ * Wait up to the refresh period for q, Cancel or the screen key. The shell
+ * thread runs this command, so nothing else reads the shell's input
+ * meanwhile.
  */
-static bool app_beacon_waitquit(const struct shell *sh)
+static enum app_beacon_wait app_beacon_wait(const struct shell *sh)
 {
     for (int waited = 0; waited < APP_BEACON_REFRESH_MS; waited += APP_BEACON_KEYPOLL_MS) {
         char c;
@@ -226,18 +237,23 @@ static bool app_beacon_waitquit(const struct shell *sh)
 
         while (sh->iface->api->read(sh->iface, &c, 1U, &cnt) == 0 && cnt != 0U) {
             if (c == 'q' || c == 'Q' || c == APP_BEACON_CTRL_C) {
-                return true;
+                return APP_BEACON_QUIT;
             }
+        }
+
+        if (app_cycle_pressed()) {
+            return APP_BEACON_ONWARD;
         }
 
         k_msleep(APP_BEACON_KEYPOLL_MS);
     }
 
-    return false;
+    return APP_BEACON_STAY;
 }
 
 static int app_beacon_shellcmd(const struct shell *sh, size_t argc, char **argv)
 {
+    enum app_beacon_wait wait;
     uint16_t cols;
     uint16_t rows;
 
@@ -248,16 +264,25 @@ static int app_beacon_shellcmd(const struct shell *sh, size_t argc, char **argv)
         rows < APP_BEACON_TOPROWS + APP_BEACON_BOTTOMROWS + APP_BEACON_ENTRYROWS ||
         cols <= APP_BEACON_LEFTCOLS + APP_BEACON_RIGHTCOLS + 4U) {
         shell_error(sh, "No room on the display");
+        app_cycle_show(APP_CYCLE_TERMINAL);
         return -ENOEXEC;
     }
 
     drv_term_write(APP_BEACON_ENTER, strlen(APP_BEACON_ENTER));
+    app_cycle_show(APP_CYCLE_BEACON);
 
     do {
         app_beacon_draw(cols, rows);
-    } while (!app_beacon_waitquit(sh));
+        wait = app_beacon_wait(sh);
+    } while (wait == APP_BEACON_STAY);
+
+    /* The next view takes over from the alternate screen, and leaves it */
+    if (wait == APP_BEACON_ONWARD && app_cycle_onward(sh, APP_CYCLE_BEACON) == 0) {
+        return 0;
+    }
 
     drv_term_write(APP_BEACON_LEAVE, strlen(APP_BEACON_LEAVE));
+    app_cycle_show(APP_CYCLE_TERMINAL);
 
     return 0;
 }

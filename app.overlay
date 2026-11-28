@@ -4,14 +4,25 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* Bluetooth through a USB dongle on the USB host port */
+/*
+ * Bluetooth through a USB dongle on the USB host port, and a USB keyboard
+ * behind the same hub as the screen key: any of its keys moves on from the
+ * terminal to the beacons, the clock and the terminal again (apps/cycle).
+ * At the booth it is a single big Enter key.
+ */
 / {
     chosen {
         zephyr,bt-hci = &bt_hci_usbh;
+        zaurus,screen-key = &usb_kbd;
     };
 
     bt_hci_usbh: bt-hci-usbh {
         compatible = "zephyr,bt-hci-usbh";
+        status = "okay";
+    };
+
+    usb_kbd: usbh-hid-kbd {
+        compatible = "zephyr,usbh-hid-kbd";
         status = "okay";
     };
 };

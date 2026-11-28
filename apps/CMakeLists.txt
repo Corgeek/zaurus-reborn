@@ -3,3 +3,4 @@
 
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/beacon)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/clock)
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/cycle)
