@@ -6,14 +6,14 @@
 
 /**
  * @file
- * @brief "ble beacon" shell command: distance to Bluetooth LE beacons
+ * @brief "beacon" shell command: distance to Bluetooth LE beacons
  *
  * app_beacon_start(), called from main(), starts Bluetooth the way the
  * usbh_ble_beacon sample does: from the main thread, trying again for as
  * long as no USB Bluetooth dongle answers. The scan (services/beacon) then
  * runs in the background.
  *
- * The "ble beacon" command takes over the LCD like top: it switches the
+ * The "beacon" command takes over the LCD like top: it switches the
  * terminal to its alternate screen and lists the advertisers nearest
  * first, once a second, each with a bar as long as its estimated distance
  * on a logarithmic axis from 10 cm to 100 m, the smoothed RSSI, the name,
@@ -262,13 +262,8 @@ static int app_beacon_shellcmd(const struct shell *sh, size_t argc, char **argv)
     return 0;
 }
 
-SHELL_STATIC_SUBCMD_SET_CREATE(app_beacon_blecmds,
-    SHELL_CMD_ARG(beacon, NULL, "Show the distance to BLE beacons; q to quit",
-                  app_beacon_shellcmd, 1, 0),
-    SHELL_SUBCMD_SET_END
-);
-
-SHELL_CMD_REGISTER(ble, &app_beacon_blecmds, "Bluetooth LE commands", NULL);
+SHELL_CMD_ARG_REGISTER(beacon, NULL, "Show the distance to BLE beacons; q to quit",
+                       app_beacon_shellcmd, 1, 0);
 
 int app_beacon_start(void)
 {

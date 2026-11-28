@@ -10,11 +10,11 @@
  * green LED blinks to show the system is alive. "input dump on" shows the
  * key and switch events.
  *
- * "ble beacon" switches the LCD to the distance to the Bluetooth LE
- * beacons around, seen through a USB Bluetooth dongle on the USB host
- * port, refreshed every second like top; q goes back to the shell
- * (apps/beacon). Bluetooth is started here before the LED starts blinking,
- * as in the usbh_ble_beacon sample.
+ * "beacon" switches the LCD to the distance to the Bluetooth LE beacons
+ * around, seen through a USB Bluetooth dongle on the USB host port,
+ * refreshed every second like top; q goes back to the shell (apps/beacon).
+ * Bluetooth is started here before the LED starts blinking, as in the
+ * usbh_ble_beacon sample.
  *
  * Holding the power key for a second, or the poweroff command, powers the
  * machine off (services/power); the power key starts it again.
@@ -34,7 +34,7 @@ int main(void)
 
     printk("Zaurus LCD shell on %s\n", CONFIG_BOARD_TARGET);
     printk("i2c, gpio, input and device commands; Tab completes names\n");
-    printk("ble beacon: distance to BLE beacons (USB dongle); q to go back\n");
+    printk("beacon: distance to BLE beacons (USB dongle); q to go back\n");
     printk("Fn+- @   Shift+, /   Shift+. ?   Fn+B _   Fn+E =\n");
     printk("Fn+G ;   Fn+H :   Fn+T [   Fn+Y ]   Cancel: Ctrl-C\n");
 

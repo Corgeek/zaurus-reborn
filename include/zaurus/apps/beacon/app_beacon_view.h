@@ -12,7 +12,7 @@ extern "C" {
 #endif
 
 /**
- * @brief Start Bluetooth for the "ble beacon" command
+ * @brief Start Bluetooth for the "beacon" command
  *
  * Waits for a USB Bluetooth dongle on the USB host port, trying again each
  * time the HCI transport gives up, and starts scanning. Call it from the
