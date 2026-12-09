@@ -45,6 +45,7 @@ int main(void)
     printk("i2c, gpio, input and device commands; Tab completes names\n");
     printk("beacon: distance to BLE beacons (USB dongle); q to go back\n");
     printk("clock [HH:MM]: clock from HH:MM (24h) if given; q to go back\n");
+    printk("net iface, net http get URL, net ssh start USER@HOST (USB LAN)\n");
     printk("Fn+- @   Shift+, /   Shift+. ?   Fn+B _   Fn+E =\n");
     printk("Fn+G ;   Fn+H :   Fn+T [   Fn+Y ]   Cancel: Ctrl-C\n");
 

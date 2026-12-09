@@ -11,7 +11,7 @@ manifest:
       repo-path: zephyr-rtos
       path: zephyr
       remote: corgeek
-      revision: demo/ossj2026
+      revision: demo/ossj2026-2
       clone-depth: 1
       west-commands: scripts/west-commands.yml
       import:
