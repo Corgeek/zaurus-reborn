@@ -3,7 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  *
- * Pins of the charger, from Linux's spitz.h and spitz_pm.c.
+ * Pins of the charger and the power service, from Linux's spitz.h and
+ * spitz_pm.c.
  */
 
 / {
@@ -19,5 +20,11 @@
         charge-led = <&orange_led>;
         io-channels = <&max1111 2>, <&max1111 1>, <&max1111 3>;
         io-channel-names = "voltage", "temperature", "ac";
+    };
+
+    power: power {
+        compatible = "sharp,spitz-power";
+        usb-vbus-gpios = <&gpio1 5 GPIO_ACTIVE_HIGH>;       /* GPIO37 */
+        backlight = <&lcdcon>;
     };
 };

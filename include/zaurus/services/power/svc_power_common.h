@@ -16,9 +16,23 @@ extern "C" {
 /**
  * @brief Power the machine off
  *
- * Flushes the log and powers off; the power key starts the machine again.
+ * Turns the USB supply off, flushes the log and powers off; the power key
+ * starts the machine again.
  */
 FUNC_NORETURN void svc_power_off(void);
+
+/**
+ * @brief Reboot the machine through the boot loader
+ */
+FUNC_NORETURN void svc_power_reboot(void);
+
+/**
+ * @brief Sleep until the power key is pressed
+ *
+ * Only with CONFIG_SVC_POWER_SLEEP. Blocks the caller while asleep; call it
+ * from a thread that is not needed meanwhile, not from an input callback.
+ */
+void svc_power_sleep(void);
 
 #ifdef __cplusplus
 }

@@ -10,10 +10,12 @@
  * green LED blinks to show the system is alive. "input dump on" shows the
  * key and switch events.
  *
- * Holding the power key for a second, or the poweroff command, powers the
- * machine off (services/power); the power key starts it again.
- * The battery charges while the AC adapter is in; "battery" shows its state
- * (services/charge).
+ * Holding the power key for a second, or "power off", powers the machine
+ * off; the power key starts it again. A short press, or "power sleep", puts
+ * it to sleep until the next press (services/power). The battery charges
+ * while the AC adapter is in; "battery" shows its state (services/charge).
+ * "rtc get rtc@40900000" and "rtc set rtc@40900000 <time>" read and set
+ * the clock, in UTC.
  */
 
 #include <zephyr/device.h>
@@ -27,7 +29,7 @@ int main(void)
     bool led_ok = gpio_is_ready_dt(&led) && (gpio_pin_configure_dt(&led, GPIO_OUTPUT_INACTIVE) == 0);
 
     printk("Zaurus LCD shell on %s\n", CONFIG_BOARD_TARGET);
-    printk("battery, i2c, gpio, input and device commands; Tab completes names\n");
+    printk("battery, power, rtc, i2c, gpio, input and device commands; Tab completes\n");
     printk("Fn+- @   Shift+, /   Shift+. ?   Fn+B _   Fn+E =\n");
     printk("Fn+G ;   Fn+H :   Fn+T [   Fn+Y ]   Cancel: Ctrl-C\n");
 

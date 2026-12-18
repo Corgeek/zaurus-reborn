@@ -5,15 +5,73 @@ config SVC_POWER
     bool "Power service"
     depends on HAS_POWEROFF && INPUT
     select POWEROFF
+    select REBOOT
     help
       Powers the machine off when the power key is held, or on the
-      poweroff shell command. The boot loader starts it again on the
-      power key.
+      "power off" shell command, and reboots on "power reboot". The boot
+      loader starts it again on the power key.
 
 if SVC_POWER
 
 config SVC_POWER_KEY_HOLD_MS
     int "Power key hold time to power off, in milliseconds"
     default 1000
+
+config SVC_POWER_SLEEP
+    bool "Sleep on a short press of the power key"
+    depends on SOC_SERIES_PXA27X && PM && RTC_ALARM
+    help
+      A short press of the power key, or "power sleep", puts the machine
+      in standby with the backlight and the USB supply off, until the power
+      key is pressed again.
+
+config SVC_POWER_CHARGE_CHECK_S
+    int "Wake-up interval to check the charger while asleep, in seconds"
+    default 60
+    depends on SVC_POWER_SLEEP
+    help
+      Plugging the AC adapter in or out cannot wake the machine, so it
+      wakes up this often to let the charge service see it, start or stop
+      charging, and check the battery. Linux's sharpsl_pm wakes up every
+      10 minutes; a shorter time starts charging sooner after the adapter
+      is plugged in, for a little more battery.
+
+config SVC_POWER_SLEEP_TRACE
+    bool "Trace sleep and wake-up on the display"
+    depends on SVC_POWER_SLEEP && DRV_TERM
+    help
+      Writes each step of going to sleep and waking up, and the OS timer
+      count, straight to the display terminal, bypassing the log, and keeps
+      the backlight on while asleep so that it can be read. For finding
+      where waking up goes wrong on the hardware.
+
+config SVC_POWER_STACK_SIZE
+    int "Stack size of the sleep work queue"
+    default 1536
+    depends on SVC_POWER_SLEEP
+
+config SVC_POWER_PRIORITY
+    int "Priority of the sleep work queue"
+    default 5
+    depends on SVC_POWER_SLEEP
+
+config SVC_POWER_LID
+    bool "Turn the backlight off while the lid is shut"
+    default y
+
+config SVC_POWER_BACKLIGHT_PERCENT
+    int "Backlight brightness when turned back on, in percent"
+    range 1 100
+    default 65
+    help
+      65 percent is 0x1f on the corgi scale, the level at boot.
+
+config SVC_POWER_INIT_PRIORITY
+    int "Init priority"
+    default 90
+
+module = SVC_POWER
+module-str = power service
+source "subsys/logging/Kconfig.template.log_config"
 
 endif # SVC_POWER

@@ -45,6 +45,7 @@ kexecboot のメニューに戻るには電源を入れ直してください。
 |---|---|
 | `main` | LCD とキーボードで使う Zephyr shell (`@` は Fn + `-`)。緑 LED の点滅で動作を示し、電源キー長押しで電源 OFF |
 | `samples/usbh_ble_beacon` | `beacon` コマンド: USB の Bluetooth ドングル (CSR8510 など) で BLE の広告を受信し、RSSI から推定した距離を top のように表示。q で shell に戻る |
+| `features/power` | AC アダプタでの充電 (`battery` で状態表示)、電源キー短押し / `power sleep` でスリープ、蓋を閉じるとバックライト消灯、`power off` / `power reboot`、RTC (`rtc get rtc@40900000`) |
 | `samples/lvgl_clock` | `clock [HH:MM]` コマンド: LVGL のデジタル時計。AM 9:00 から始まり、ボタン (カーソルキー / ジョグと Enter / OK) で時刻を合わせる。q で shell に戻る。時刻は電源を切ると消える |
 
 Zephyr SDK と west を用意して、次のようにビルドします。zephyr は `west.yml` に書かれた
@@ -109,6 +110,7 @@ is merged back into `main`.
 |---|---|
 | `main` | Zephyr shell on the LCD and keyboard (`@` is Fn + `-`); the green LED blinks while it runs, and holding the power key powers off |
 | `samples/usbh_ble_beacon` | `beacon` command: receives BLE advertisements with a USB Bluetooth dongle (CSR8510 or similar) and shows the distance estimated from the RSSI, like top; q goes back to the shell |
+| `features/power` | Charges the battery from the AC adapter (`battery` shows the state); a short press of the power key or `power sleep` sleeps, closing the lid turns the backlight off, `power off` / `power reboot`, RTC (`rtc get rtc@40900000`) |
 | `samples/lvgl_clock` | `clock [HH:MM]` command: digital clock on LVGL; starts at 9:00 AM and is set with on-screen buttons (cursor keys or jog dial, Enter or OK); q goes back to the shell; the time is lost at power off |
 
 With the Zephyr SDK and west installed, build as below. zephyr comes from the branch of

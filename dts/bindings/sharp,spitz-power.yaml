@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Takayuki Goto <tkg.develop@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  What the power service (services/power) switches off before the Zaurus
+  SL-C3x00 powers off or sleeps.
+
+compatible: "sharp,spitz-power"
+
+properties:
+  usb-vbus-gpios:
+    type: phandle-array
+    required: true
+    description: 5 V supply of the USB host port (GPIO37, USB_HOST).
+
+  backlight:
+    type: phandle
+    required: true
+    description: LED device whose LED 0 is the LCD backlight.
