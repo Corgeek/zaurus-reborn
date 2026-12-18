@@ -36,15 +36,16 @@ kexecboot のメニューに戻るには電源を入れ直してください。
 
 ### ソースからのビルド
 
-このリポジトリは Zephyr のアプリケーションです。`main` ブランチは緑 LED を点滅させるだけの最小構成で、
-サンプルは `main` から分岐した `samples/<名前>` ブランチにあります。
+このリポジトリは Zephyr のアプリケーションです。`main` ブランチは LCD とキーボードで使う Zephyr shell
+(LCD ターミナル) で、どの機能も実機ではこの上で試します。サンプルは `main` から分岐した `samples/<名前>`
+ブランチ、電源や充電のような画面に出すものではない基盤の機能は `features/<名前>` ブランチにあり、
+どれも shell のコマンドを足す形で、できたものは `main` に統合します。
 
 | ブランチ | 内容 |
 |---|---|
-| `main` | 緑 LED の点滅 |
-| `samples/lcd_terminal` | LCD とキーボードで使う Zephyr shell。電源キー長押しで電源 OFF |
-| `samples/usbh_ble_beacon` | USB の Bluetooth ドングル (CSR8510 など) で BLE の広告を受信し、RSSI から推定した距離を LCD に棒グラフで表示 |
-| `samples/lvgl_clock` | LVGL のデジタル時計。AM 9:00 から始まり、ボタン (カーソルキー / ジョグと Enter / OK) で時刻を合わせる。時刻は電源を切ると消える |
+| `main` | LCD とキーボードで使う Zephyr shell (`@` は Fn + `-`)。緑 LED の点滅で動作を示し、電源キー長押しで電源 OFF |
+| `samples/usbh_ble_beacon` | `beacon` コマンド: USB の Bluetooth ドングル (CSR8510 など) で BLE の広告を受信し、RSSI から推定した距離を top のように表示。q で shell に戻る |
+| `samples/lvgl_clock` | `clock [HH:MM]` コマンド: LVGL のデジタル時計。AM 9:00 から始まり、ボタン (カーソルキー / ジョグと Enter / OK) で時刻を合わせる。q で shell に戻る。時刻は電源を切ると消える |
 
 Zephyr SDK と west を用意して、次のようにビルドします。zephyr は `west.yml` に書かれた
 [Corgeek/zephyr-rtos](https://github.com/Corgeek/zephyr-rtos) のブランチから取得します。
@@ -52,7 +53,7 @@ Zephyr SDK と west を用意して、次のようにビルドします。zephyr
 ```
 mkdir zaurus-ws && cd zaurus-ws
 git clone https://github.com/Corgeek/zaurus-reborn.git zaurus
-git -C zaurus switch samples/lcd_terminal    # main のままなら LED の点滅
+git -C zaurus switch samples/lvgl_clock      # サンプルを試すとき。main のままなら shell だけ
 west init -l zaurus
 west update
 west build -b zaurus_sl_c3200 zaurus
@@ -98,15 +99,17 @@ Power cycle to return to the kexecboot menu.
 
 ### Build from source
 
-This repository is a Zephyr application. The `main` branch is the smallest one, blinking the green LED;
-the samples are on `samples/<name>` branches, each started from `main`.
+This repository is a Zephyr application. The `main` branch is a Zephyr shell on the LCD and keyboard
+(the LCD terminal), on which everything is tried on the machine. Samples are on `samples/<name>`
+branches and base features that show nothing of their own, such as power and charging, on
+`features/<name>` branches, all started from `main` and adding shell commands to it; what is done
+is merged back into `main`.
 
 | Branch | Description |
 |---|---|
-| `main` | Green LED blink |
-| `samples/lcd_terminal` | Zephyr shell on the LCD and keyboard; hold the power key to power off |
-| `samples/usbh_ble_beacon` | Receives BLE advertisements with a USB Bluetooth dongle (CSR8510 or similar) and shows the distance estimated from the RSSI as bars on the LCD |
-| `samples/lvgl_clock` | Digital clock on LVGL; starts at 9:00 AM and is set with on-screen buttons (cursor keys or jog dial, Enter or OK); the time is lost at power off |
+| `main` | Zephyr shell on the LCD and keyboard (`@` is Fn + `-`); the green LED blinks while it runs, and holding the power key powers off |
+| `samples/usbh_ble_beacon` | `beacon` command: receives BLE advertisements with a USB Bluetooth dongle (CSR8510 or similar) and shows the distance estimated from the RSSI, like top; q goes back to the shell |
+| `samples/lvgl_clock` | `clock [HH:MM]` command: digital clock on LVGL; starts at 9:00 AM and is set with on-screen buttons (cursor keys or jog dial, Enter or OK); q goes back to the shell; the time is lost at power off |
 
 With the Zephyr SDK and west installed, build as below. zephyr comes from the branch of
 [Corgeek/zephyr-rtos](https://github.com/Corgeek/zephyr-rtos) named in `west.yml`.
@@ -114,7 +117,7 @@ With the Zephyr SDK and west installed, build as below. zephyr comes from the br
 ```
 mkdir zaurus-ws && cd zaurus-ws
 git clone https://github.com/Corgeek/zaurus-reborn.git zaurus
-git -C zaurus switch samples/lcd_terminal    # stay on main for the LED blink
+git -C zaurus switch samples/lvgl_clock      # to try a sample; main alone is the shell
 west init -l zaurus
 west update
 west build -b zaurus_sl_c3200 zaurus
