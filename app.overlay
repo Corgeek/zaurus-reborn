@@ -1,0 +1,23 @@
+/*
+ * Copyright (c) 2026 Takayuki Goto <tkg.develop@gmail.com>
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Pins of the charger, from Linux's spitz.h and spitz_pm.c.
+ */
+
+/ {
+    charger: charger {
+        compatible = "sharp,spitz-charger";
+        ac-in-gpios = <&gpio3 19 GPIO_ACTIVE_LOW>;          /* GPIO115 */
+        charge-full-gpios = <&gpio3 5 GPIO_ACTIVE_HIGH>;    /* GPIO101 */
+        battery-cover-gpios = <&gpio2 26 GPIO_ACTIVE_LOW>;  /* GPIO90 */
+        fatal-battery-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;  /* GPIO21 */
+        charge-on-gpios = <&scoop1 2 GPIO_ACTIVE_LOW>;      /* CHRG_ON */
+        charge-hold-gpios = <&scoop1 1 GPIO_ACTIVE_HIGH>;   /* JK_B */
+        temp-sense-gpios = <&scoop1 8 GPIO_ACTIVE_HIGH>;    /* ADC_TEMP_ON */
+        charge-led = <&orange_led>;
+        io-channels = <&max1111 2>, <&max1111 1>, <&max1111 3>;
+        io-channel-names = "voltage", "temperature", "ac";
+    };
+};

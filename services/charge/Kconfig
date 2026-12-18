@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Takayuki Goto <tkg.develop@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+config SVC_CHARGE
+    bool "Charge service"
+    depends on DT_HAS_SHARP_SPITZ_CHARGER_ENABLED
+    select ADC
+    select GPIO
+    help
+      Charges the battery while the AC adapter is plugged in and watches
+      the battery level, as Linux's sharpsl_pm does. The "battery" shell
+      command shows the state.
+
+if SVC_CHARGE
+
+config SVC_CHARGE_TIMEOUT_MIN
+    int "Longest charge, in minutes"
+    default 360
+    help
+      Charging stops with an error after this long, if the charger has not
+      reported the battery full. Linux has no such limit.
+
+config SVC_CHARGE_TEMP_CHECK_S
+    int "Temperature check interval while charging, in seconds"
+    default 60
+    help
+      Linux checks the battery temperature only when it starts or restarts
+      the charger.
+
+config SVC_CHARGE_STACK_SIZE
+    int "Stack size of the charge work queue"
+    default 1536
+
+config SVC_CHARGE_PRIORITY
+    int "Priority of the charge work queue"
+    default 5
+
+config SVC_CHARGE_INIT_PRIORITY
+    int "Init priority"
+    default 90
+
+module = SVC_CHARGE
+module-str = charge service
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # SVC_CHARGE

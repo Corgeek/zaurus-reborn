@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Takayuki Goto <tkg.develop@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Battery charger of the Zaurus SL-C3x00 (Linux: spitz_pm.c with
+  sharpsl_pm.c), run by the charge service (services/charge). The charger
+  is switched by software and the battery is watched through the MAX1111
+  ADC.
+
+compatible: "sharp,spitz-charger"
+
+properties:
+  ac-in-gpios:
+    type: phandle-array
+    required: true
+    description: Active while the AC adapter is plugged in.
+
+  charge-full-gpios:
+    type: phandle-array
+    required: true
+    description: Becomes active when the charger sees the battery full.
+
+  battery-cover-gpios:
+    type: phandle-array
+    required: true
+    description: Active while the battery cover is open.
+
+  fatal-battery-gpios:
+    type: phandle-array
+    required: true
+    description: Becomes active when the battery voltage falls too low.
+
+  charge-on-gpios:
+    type: phandle-array
+    required: true
+    description: Charges while active.
+
+  charge-hold-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      JK_B, which Linux sets only to charge while suspended. Held inactive.
+
+  temp-sense-gpios:
+    type: phandle-array
+    required: true
+    description: Powers the battery thermistor while active.
+
+  charge-led:
+    type: phandle
+    required: true
+    description: gpio-leds child that shows charging.
+
+  io-channels:
+    type: phandle-array
+    required: true
+    description: ADC inputs for the battery voltage, temperature and AC voltage.
+
+  io-channel-names:
+    type: string-array
+    required: true
+    description: '"voltage", "temperature" and "ac".'

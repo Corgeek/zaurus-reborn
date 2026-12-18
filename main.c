@@ -12,6 +12,8 @@
  *
  * Holding the power key for a second, or the poweroff command, powers the
  * machine off (services/power); the power key starts it again.
+ * The battery charges while the AC adapter is in; "battery" shows its state
+ * (services/charge).
  */
 
 #include <zephyr/device.h>
@@ -25,7 +27,7 @@ int main(void)
     bool led_ok = gpio_is_ready_dt(&led) && (gpio_pin_configure_dt(&led, GPIO_OUTPUT_INACTIVE) == 0);
 
     printk("Zaurus LCD shell on %s\n", CONFIG_BOARD_TARGET);
-    printk("i2c, gpio, input and device commands; Tab completes names\n");
+    printk("battery, i2c, gpio, input and device commands; Tab completes names\n");
     printk("Fn+- @   Shift+, /   Shift+. ?   Fn+B _   Fn+E =\n");
     printk("Fn+G ;   Fn+H :   Fn+T [   Fn+Y ]   Cancel: Ctrl-C\n");
 
